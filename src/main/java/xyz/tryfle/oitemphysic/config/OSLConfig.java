@@ -11,7 +11,7 @@ import net.ornithemc.osl.config.api.serdes.SerializerTypes;
 public class OSLConfig extends BaseConfig {
 
     public final static BooleanOption toggled = new BooleanOption("Toggle mod", "Toggles the entire mod's logic.", true);
-    public final static FloatOption fallingRotationSpeed = new FloatOption("Falling rotation speed", "Speed that items rotate while they fall", 1.0F);
+    public final static FloatOption fallingRotationSpeed = new FloatOption("Falling rotation speed", "Speed that items rotate while they fall", 1.0F, new RangeValidator<>(0.0F, 10.0F, 0.01F));
 
     @Override
     public String getNamespace() {
