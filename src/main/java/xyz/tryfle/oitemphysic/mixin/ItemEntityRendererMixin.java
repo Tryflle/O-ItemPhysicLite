@@ -7,22 +7,16 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.tryfle.oitemphysic.GroundYawHolder;
 import xyz.tryfle.oitemphysic.config.OSLConfig;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @Mixin(ItemEntityRenderer.class)
 public abstract class ItemEntityRendererMixin {
-
-    @Unique
-    private final Map<Integer, Float> oitemphysic$groundYaws = new HashMap<>();
 
     @ModifyVariable(method = "applyItemBobbing", at = @At("STORE"), ordinal = 2)
     private float removeBobbing(float g) {
@@ -45,6 +39,7 @@ public abstract class ItemEntityRendererMixin {
         double vx = entity.velocityX;
         double vz = entity.velocityZ;
 
+        GroundYawHolder holder = (GroundYawHolder) entity;
         float movementYaw;
 
         if (vx * vx + vz * vz > 0.0001) {
@@ -53,8 +48,11 @@ public abstract class ItemEntityRendererMixin {
             float variation = id % 30 - 15; // slight random
             movementYaw += variation;
 
-            oitemphysic$groundYaws.put(id, movementYaw); // try to cache yaw to use for position on land
-        } else movementYaw = oitemphysic$groundYaws.computeIfAbsent(id, i -> (float) (id % 360)); // random
+            holder.oitemphysic$setGroundYaw(movementYaw); // try to cache yaw to use for position on land
+        } else {
+            movementYaw = holder.oitemphysic$getGroundYaw();
+            if (Float.isNaN(movementYaw)) movementYaw = id % 360; // random
+        }
 
         GlStateManager.translatef(0f, -0.1f, 0f); // prevent floating
         GlStateManager.rotatef(movementYaw, 0F, 1F, 0F);
