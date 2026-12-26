@@ -1,4 +1,4 @@
-## Unreleased
+## 1.1.3
 - Fixed memory use growing with every dropped item that was drawn
 
 ## 1.1.2
