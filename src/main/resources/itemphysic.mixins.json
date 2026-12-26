@@ -3,6 +3,7 @@
   "package": "xyz.tryfle.oitemphysic.mixin",
   "minVersion": "0.8",
   "client": [
+    "ItemEntityMixin",
     "ItemEntityRendererMixin"
   ],
   "mixins": [],
